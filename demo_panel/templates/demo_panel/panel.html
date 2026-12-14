@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="card mt-3 border-success" id="demo-extension-panel">
+  <div class="card-body">
+    <h5 class="card-title text-success">{% translate "Demo extension panel" %}</h5>
+    <p class="card-text mb-0">
+      {% blocktranslate count counter=note_count %}This panel comes from the repanier-demo-panel extension, which owns one row in its own table.{% plural %}This panel comes from the repanier-demo-panel extension, which owns {{ counter }} rows in its own table.{% endblocktranslate %}
+    </p>
+  </div>
+</div>

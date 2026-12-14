@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repanier-demo-panel"
+version = "1.0.0"
+description = "A reference extension for Repanier: contributes panels to the core screens and owns one table, to demonstrate the extension contract."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/pcolmant/repanier-demo-panel"
+
+[tool.setuptools]
+packages = ["demo_panel"]
+
+[tool.setuptools.package-data]
+demo_panel = ["templates/demo_panel/*.html"]
