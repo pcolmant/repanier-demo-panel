@@ -49,3 +49,9 @@ A green card appears at the end of the dashboard and of the
 "Report / lists" screen. It counts the rows of its own table - proof that
 the whole chain works: registry discovery, migration, model, callable panel,
 template.
+
+## License
+
+This package is released under the MIT license (see `LICENSE`).
+The [Repanier](https://github.com/pcolmant/repanier) core remains subject to
+its own license.
