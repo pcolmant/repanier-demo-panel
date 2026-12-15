@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install ruff
+        run: python -m pip install --disable-pip-version-check ruff
+      - name: Blocking lint
+        run: ruff check demo_panel
+
+  tests:
+    name: Tests (inside the repanier core)
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SETTINGS_MODULE: mysite.common_settings
+    steps:
+      - uses: actions/checkout@v4
+      # The demo runs INSIDE the core test environment: the extension
+      # contract only means something with the real core around it.
+      - name: Checkout the repanier core
+        uses: actions/checkout@v4
+        with:
+          repository: pcolmant/repanier
+          path: repanier-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: repanier-core/requirements/requirement-5.2.txt
+      - name: Install the core dependencies
+        working-directory: repanier-core
+        run: |
+          grep -v '^uWSGI' requirements/requirement-5.2.txt > req-ci.txt
+          python -m pip install --disable-pip-version-check -r req-ci.txt
+      - name: Install the demo package
+        run: python -m pip install --disable-pip-version-check -e .
+      - name: Prepare CI-only settings
+        working-directory: repanier-core
+        run: |
+          cat > mysite/settings.py <<'EOF'
+          # CI-only settings module (gitignored). Read first by
+          # mysite/common_settings.py, which derives everything else
+          # from mysite/mysite.ini.
+          from pathlib import Path
+
+          SECRET_KEY = "ci-only-insecure-secret-key"
+          EOF
+          python - <<'EOF'
+          from pathlib import Path
+
+          p = Path("mysite/mysite.ini")
+          text = p.read_text(encoding="utf-8")
+          text = text.replace(
+              "[DJANGO_SETTINGS]",
+              "[DJANGO_SETTINGS]"
+              "\nDJANGO_SETTINGS_DATABASE_ENGINE=django.db.backends.sqlite3"
+              "\nDJANGO_SETTINGS_INSTALLED_EXTENSIONS=demo_panel.apps.DemoPanelConfig",
+              1,
+          )
+          p.write_text(text, encoding="utf-8")
+          EOF
+      - name: Run the demo package tests
+        working-directory: repanier-core
+        run: python manage.py test demo_panel
+      - name: Run the core extension contract tests
+        working-directory: repanier-core
+        run: python manage.py test repanier.tests.test_extensions

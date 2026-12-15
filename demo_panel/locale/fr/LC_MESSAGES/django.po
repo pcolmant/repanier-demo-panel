@@ -1,0 +1,55 @@
+# Translation of the repanier-demo-panel package into French.
+# This file is distributed under the same license as the PACKAGE package.
+# Patrick Colmant <pcolmant@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: repanier-demo-panel 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-15 08:40+0100\n"
+"Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: demo_panel/models.py
+msgid "Member"
+msgstr "Membre"
+
+#: demo_panel/models.py
+msgid "Note"
+msgstr "Note"
+
+#: demo_panel/models.py
+msgid "Created at"
+msgstr "Créé le"
+
+#: demo_panel/models.py
+msgid "Demo note"
+msgstr "Note de démonstration"
+
+#: demo_panel/models.py
+msgid "Demo notes"
+msgstr "Notes de démonstration"
+
+#: demo_panel/templates/demo_panel/panel.html
+msgid "Demo extension panel"
+msgstr "Panneau de l'extension de démonstration"
+
+#: demo_panel/templates/demo_panel/panel.html
+#, python-format
+msgid ""
+"This panel comes from the repanier-demo-panel extension, which owns one row "
+"in its own table."
+msgid_plural ""
+"This panel comes from the repanier-demo-panel extension, which owns "
+"%(counter)s rows in its own table."
+msgstr[0] ""
+"Ce panneau provient de l'extension repanier-demo-panel, qui possède une "
+"ligne dans sa propre table."
+msgstr[1] ""
+"Ce panneau provient de l'extension repanier-demo-panel, qui possède "
+"%(counter)s lignes dans sa propre table."

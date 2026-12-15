@@ -1,0 +1,4 @@
+# RUF012: the lists of the Migration classes are the standard Django
+# pattern - not mutable class state.
+[lint]
+ignore = ["RUF012"]
