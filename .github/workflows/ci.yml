@@ -77,6 +77,13 @@ jobs:
           )
           p.write_text(text, encoding="utf-8")
           EOF
+      - name: Generate the per-site repanier migrations
+        working-directory: repanier-core
+        # repanier migrations are generated per site (MIGRATION_MODULES
+        # in common_settings.py) and none live in the core repository:
+        # build them once for this run so the test runner can migrate
+        # the test database - same step as the core CI.
+        run: python manage.py makemigrations repanier
       - name: Run the demo package tests
         working-directory: repanier-core
         run: python manage.py test demo_panel
