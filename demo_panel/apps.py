@@ -1,8 +1,9 @@
 from typing import ClassVar
 
 from django.apps import AppConfig
+from repanier.extensions import Card
 
-from demo_panel.panels import note_count_panel
+from demo_panel.panels import last_note_card, note_count_card
 
 
 class DemoPanelConfig(AppConfig):
@@ -10,23 +11,61 @@ class DemoPanelConfig(AppConfig):
 
     It declares itself to the core by convention: the presence of a
     callable ``repanier_ready`` makes repanier.extensions discover it,
-    and the ``repanier_panels`` dict contributes a panel to the core UI
-    slots. The core never imports this package. A panel entry is a
-    REAL callable or a template name - a dotted python path string is
-    not one of them (the core would treat it as a template name).
+    and the ``repanier_cards`` tuple contributes cards to the core
+    screens. The core never imports this package. A card declares a
+    screen (``dashboard`` / ``reports``), a business category of the
+    closed taxonomy and a kind (``feature`` / ``memo``); it declares
+    NO placement - the core owns it.
     """
 
     name = "demo_panel"
     verbose_name = "Repanier demo panel"
 
-    repanier_panels: ClassVar[dict] = {
-        "dashboard": [note_count_panel],
-        "accounting_exports": [note_count_panel],
-    }
+    repanier_cards: ClassVar[tuple] = (
+        Card(
+            id="demo-note-count",
+            kind="memo",
+            category="group",
+            renderer=note_count_card,
+        ),
+        Card(
+            id="demo-last-note",
+            kind="memo",
+            category="members",
+            renderer=last_note_card,
+        ),
+        Card(
+            id="demo-last-note-group",
+            kind="memo",
+            category="group",
+            renderer=last_note_card,
+        ),
+        Card(
+            id="demo-note-count-reports",
+            kind="memo",
+            category="analysis",
+            screen="reports",
+            renderer=note_count_card,
+        ),
+        Card(
+            id="demo-last-note-reports",
+            kind="memo",
+            category="catalog",
+            screen="reports",
+            renderer=last_note_card,
+        ),
+        Card(
+            id="demo-last-note-analysis",
+            kind="memo",
+            category="analysis",
+            screen="reports",
+            renderer=last_note_card,
+        ),
+    )
 
     def repanier_ready(self):
-        # Nothing to register: the panel is discovered through
-        # repanier_panels. A real extension would connect its signal
+        # Nothing to register: the cards are discovered through
+        # repanier_cards. A real extension would connect its signal
         # receivers here. This runs on every management command too
         # (migrate, collectstatic...): it must be idempotent and must
         # not fail when the tables are not there yet.

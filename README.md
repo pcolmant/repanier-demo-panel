@@ -1,16 +1,23 @@
 # repanier-demo-panel
 
 A **reference extension** for [Repanier](https://github.com/pcolmant/repanier):
-it injects a visible panel into two core screens (the dashboard and the
+it contributes a visible card to two core screens (the dashboard and the
 "Report / lists" screen) and owns one small database table, to demonstrate
 every rule of the extension contract described in
 `docs/EXTENSIONS.md` of the core.
 
 ## What it demonstrates
 
-- the `AppConfig` contract: `repanier_ready()`, and the
-  `repanier_panels` dict of UI slots;
-- a **callable panel** that reads its own model and renders a template;
+- the `AppConfig` contract: `repanier_ready()`, and the `repanier_cards`
+  tuple of contributed cards;
+- the **closed card taxonomy** of the core: each `Card` declares a
+  `screen` (`dashboard` / `reports`), a business `category` among the seven
+  official ones (`alerts`, `catalog`, `preparation`, `finance`,
+  `analysis`, `members`, `group`) and a `kind` (`feature` full width /
+  `memo` compact — `memo` only on the `reports` screen). A card declares
+  **no placement**: the core owns it;
+- a **callable card renderer** that reads its own model and renders a
+  template;
 - an extension-owned table with its **own migration chain** (one chain,
   shared by every instance - unlike the per-site migrations of the core);
 - a **foreign key pointing core-ward only** (`"repanier.Customer"` by
@@ -23,7 +30,7 @@ every rule of the extension contract described in
 ## Install
 
 ```bash
-pip install git+https://github.com/pcolmant/repanier-demo-panel.git@v1.0.0
+pip install git+https://github.com/pcolmant/repanier-demo-panel.git@v1.0.2
 ```
 
 (or `pip install -e /path/to/repanier-demo-panel` for local development)
@@ -43,12 +50,17 @@ database as the core, prefixed with the app label.
 Deactivate by emptying the key: the tables and data stay, the extension can
 be reactivated at any time.
 
-## The panel
+## The cards
 
-A green card appears at the end of the dashboard and of the
-"Report / lists" screen. It counts the rows of its own table - proof that
-the whole chain works: registry discovery, migration, model, callable panel,
-template.
+Six memo cards appear, framed by the core exactly like its own cards (on the dashboard: cards with the same colored line):
+- **demo-note-count** in the **Group dynamics** category of the dashboard (`screen="dashboard"`, `category="group"`) - counts the rows of the extension's own table;
+- **demo-last-note** in the **Group members** category of the dashboard (`category="members"`) - shows the most recent row;
+- **demo-last-note-group** in the **Group dynamics** category too (`category="group"`) - displayed side by side with the count card in the same grid;
+- **demo-note-count-reports** in the **Analysis & audit** section of the "Report / lists" screen (`screen="reports"`, `category="analysis"`);
+- **demo-last-note-reports** in the **Catalog & offer** section of the "Report / lists" screen (`category="catalog"`) - shows the most recent row;
+- **demo-last-note-analysis** in the **Analysis & audit** section too (`category="analysis"`) - side by side with the reports count card.
+
+That is the proof that the whole chain works: registry discovery, migration, model, card renderers, templates.
 
 ## License
 

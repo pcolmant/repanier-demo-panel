@@ -53,3 +53,11 @@ msgstr[0] ""
 msgstr[1] ""
 "Ce panneau provient de l'extension repanier-demo-panel, qui possède "
 "%(counter)s lignes dans sa propre table."
+
+#: demo_panel/templates/demo_panel/panel_last.html
+msgid "Latest demo note"
+msgstr "Dernière note de démonstration"
+
+#: demo_panel/templates/demo_panel/panel_last.html
+msgid "No demo note yet."
+msgstr "Pas encore de note de démonstration."

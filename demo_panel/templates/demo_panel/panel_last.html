@@ -1,0 +1,7 @@
+{% load i18n %}
+<div id="demo-last-note">
+  <div class="label text-success">{% translate "Latest demo note" %}</div>
+  <p class="desc mb-0">
+    {% if last_note %}{{ last_note }}{% else %}{% translate "No demo note yet." %}{% endif %}
+  </p>
+</div>
