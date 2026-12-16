@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repanier-demo-panel"
-version = "1.0.1"
+version = "1.0.2"
 description = "A reference extension for Repanier: contributes panels to the core screens and owns one table, to demonstrate the extension contract."
 readme = "README.md"
 requires-python = ">=3.13"
