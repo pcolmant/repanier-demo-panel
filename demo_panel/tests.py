@@ -9,6 +9,7 @@ of the extension contract, so its own rules are asserted here.
 from unittest import mock
 
 from django.apps import apps
+from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -80,7 +81,7 @@ class CardContentTest(TestCase):
         from demo_panel.panels import note_count_card
 
         with mock.patch("demo_panel.models.DemoNote.objects") as manager:
-            manager.count.return_value = 0
+            manager.all.return_value.count.return_value = 0
             html = note_count_card(None, {})
         # The wording follows the active language: only the structure
         # and the interpolated count are asserted.
@@ -91,7 +92,7 @@ class CardContentTest(TestCase):
         from demo_panel.panels import note_count_card
 
         with mock.patch("demo_panel.models.DemoNote.objects") as manager:
-            manager.count.return_value = 3
+            manager.all.return_value.count.return_value = 3
             html = note_count_card(None, {})
         self.assertIn("demo-extension-panel", html)
         self.assertIn("3", html)
@@ -103,7 +104,7 @@ class CardContentTest(TestCase):
         from demo_panel.panels import last_note_card
 
         with mock.patch("demo_panel.models.DemoNote.objects") as manager:
-            manager.order_by.return_value.first.return_value = SimpleNamespace(
+            manager.all.return_value.order_by.return_value.first.return_value = SimpleNamespace(
                 note="Hello demo"
             )
             html = last_note_card(None, {})
@@ -114,7 +115,7 @@ class CardContentTest(TestCase):
         from demo_panel.panels import last_note_card
 
         with mock.patch("demo_panel.models.DemoNote.objects") as manager:
-            manager.order_by.return_value.first.return_value = None
+            manager.all.return_value.order_by.return_value.first.return_value = None
             html = last_note_card(None, {})
         self.assertIn("demo-last-note", html)
 
@@ -154,3 +155,85 @@ class ScreenRenderTest(TestCase):
         self.assertIn('data-card-category="catalog"', html)
         self.assertIn("demo-extension-panel", html)
         self.assertIn("demo-last-note", html)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
+)
+class CardPermissionTest(TestCase):
+    """The demo cards declare a permission hook: an ordinary
+    member never sees them, the coordination sees them, and the
+    renderers scope their own queries (a non-superuser staff sees
+    only his own customer's notes, the superuser sees all)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from repanier.models.configuration import Configuration
+        from repanier.models.customer import Customer
+        from repanier.tests.test_exports_access import create_staff_member
+
+        from demo_panel.models import DemoNote
+
+        Configuration.objects.create(
+            group_name="Test Group", name="100",
+            bank_account="BE99 9999 9999 9999", currency="100",
+        )
+        cls.order_manager = create_staff_member(
+            "demo-order@example.com", "demo-order@example.com", is_order_manager=True
+        )
+        cls.member = User.objects.create_user(
+            username="demo-member@example.com",
+            email="demo-member@example.com", password="x"
+        )
+        cls.member_customer = Customer.objects.create(
+            user=cls.member, short_basket_name="DemoMembre", may_order=True
+        )
+        other_customer = Customer.objects.create(
+            user=User.objects.create_user(
+                username="demo-other@example.com", email="demo-other@example.com", password="x"
+            ),
+            short_basket_name="DemoAutre", may_order=True,
+        )
+        DemoNote.objects.create(customer=cls.member_customer, note="note du membre demo")
+        DemoNote.objects.create(customer=other_customer, note="note d un autre membre")
+        cls.superuser = User.objects.create_superuser(
+            username="demo-admin@example.com", email="demo-admin@example.com", password="x"
+        )
+
+    def _dashboard_html(self, user):
+        self.client.force_login(user)
+        response = self.client.get(reverse("repanier:dashboard"))
+        return response, response.content.decode()
+
+    def test_an_ordinary_member_never_sees_the_cards(self):
+        response, html = self._dashboard_html(self.member)
+        self.assertEqual(response.status_code, 404)  # staff-only screen
+        # Above all, the demo cards and the notes of the other members never leak.
+        self.assertNotIn("demo-extension-panel", html)
+        self.assertNotIn("note d un autre membre", html)
+
+    def test_the_order_manager_sees_the_cards_scoped_to_his_own_notes(self):
+        response, html = self._dashboard_html(self.order_manager)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("demo-extension-panel", html)
+        # He has no customer of his own here: no note of anybody.
+        self.assertNotIn("note d un autre membre", html)
+
+    def test_the_superuser_sees_all_the_notes(self):
+        response, html = self._dashboard_html(self.superuser)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("demo-extension-panel", html)
+        self.assertIn("note d un autre membre", html)
+
+    def test_the_permission_hook_itself(self):
+        from types import SimpleNamespace
+
+        from demo_panel.panels import may_view_demo_notes
+
+        self.assertTrue(may_view_demo_notes(SimpleNamespace(user=self.superuser)))
+        staff_request = SimpleNamespace(user=self.order_manager)
+        # is_repanier_staff is set on the user object at sign in
+        self.order_manager.is_repanier_staff = True
+        self.assertTrue(may_view_demo_notes(staff_request))
+        self.assertFalse(may_view_demo_notes(SimpleNamespace(user=self.member)))
+        self.assertFalse(may_view_demo_notes(SimpleNamespace(user=None)))

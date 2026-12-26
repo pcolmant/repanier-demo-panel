@@ -3,7 +3,7 @@ from typing import ClassVar
 from django.apps import AppConfig
 from repanier.extensions import Card
 
-from demo_panel.panels import last_note_card, note_count_card
+from demo_panel.panels import last_note_card, may_view_demo_notes, note_count_card
 
 
 class DemoPanelConfig(AppConfig):
@@ -26,18 +26,21 @@ class DemoPanelConfig(AppConfig):
             id="demo-note-count",
             kind="memo",
             category="group",
+            permission=may_view_demo_notes,
             renderer=note_count_card,
         ),
         Card(
             id="demo-last-note",
             kind="memo",
             category="members",
+            permission=may_view_demo_notes,
             renderer=last_note_card,
         ),
         Card(
             id="demo-last-note-group",
             kind="memo",
             category="group",
+            permission=may_view_demo_notes,
             renderer=last_note_card,
         ),
         Card(
@@ -45,6 +48,7 @@ class DemoPanelConfig(AppConfig):
             kind="memo",
             category="analysis",
             screen="reports",
+            permission=may_view_demo_notes,
             renderer=note_count_card,
         ),
         Card(
@@ -52,6 +56,7 @@ class DemoPanelConfig(AppConfig):
             kind="memo",
             category="catalog",
             screen="reports",
+            permission=may_view_demo_notes,
             renderer=last_note_card,
         ),
         Card(
@@ -59,6 +64,7 @@ class DemoPanelConfig(AppConfig):
             kind="memo",
             category="analysis",
             screen="reports",
+            permission=may_view_demo_notes,
             renderer=last_note_card,
         ),
     )
