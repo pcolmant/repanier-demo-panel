@@ -55,6 +55,9 @@ jobs:
       - name: Prepare CI-only settings
         working-directory: repanier-core
         run: |
+          # mysite/mysite.ini is gitignored in the core (it holds the real
+          # per-site secrets): CI works on a copy of the tracked placeholder.
+          cp mysite/mysite.ini.example mysite/mysite.ini
           cat > mysite/settings.py <<'EOF'
           # CI-only settings module (gitignored). Read first by
           # mysite/common_settings.py, which derives everything else
