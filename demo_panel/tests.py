@@ -179,7 +179,8 @@ class CardPermissionTest(TestCase):
             bank_account="BE99 9999 9999 9999", currency="100",
         )
         cls.order_manager = create_staff_member(
-            "demo-order@example.com", "demo-order@example.com", is_order_manager=True
+            "demo-order@example.com", "demo-order@example.com",
+            is_repanier_admin=False, is_order_manager=True,
         )
         cls.member = User.objects.create_user(
             username="demo-member@example.com",
